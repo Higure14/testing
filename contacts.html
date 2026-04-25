@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Faith — Contact</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f0;
+      --ink: #1a1916;
+      --muted: #9e9b95;
+      --accent: #2d5be3;
+      --line: rgba(26,25,22,0.1);
+      --card: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Geist', sans-serif;
+      min-height: 100vh;
+      cursor: none;
+    }
+
+    /* Cursor */
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--ink); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(26,25,22,0.25); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.18s ease;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.8rem 3.5rem;
+      background: rgba(247,245,240,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav.scrolled { border-bottom-color: var(--line); }
+    .nav-name {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.1rem;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.82rem; letter-spacing: 0.06em;
+      position: relative; transition: color 0.25s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 1px; background: var(--ink);
+      transition: width 0.25s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: var(--ink); }
+    .nav-links a.active::after { width: 100%; }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      min-height: 100vh;
+      padding: 0 3.5rem;
+      padding-top: 8rem;
+      position: relative;
+    }
+    .page::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse at 60% 30%, black 20%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Watermark */
+    .page-watermark {
+      position: absolute; right: 3.5rem; top: 7rem;
+      font-family: 'Instrument Serif', serif;
+      font-size: 10rem; color: rgba(26,25,22,0.04);
+      letter-spacing: -0.05em; pointer-events: none; z-index: 1; line-height: 1;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      position: relative; z-index: 2;
+      margin-bottom: 5rem;
+      max-width: 640px;
+    }
+    .page-label {
+      font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 1rem;
+      opacity: 0; animation: rise 0.7s 0.1s forwards;
+    }
+    .page-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(3rem, 5.5vw, 5.5rem);
+      font-weight: 400; letter-spacing: -0.02em; line-height: 1.08;
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: rise 0.8s 0.25s forwards;
+    }
+    .page-title em { font-style: italic; color: var(--muted); }
+    .page-subtitle {
+      font-size: 1rem; line-height: 1.75; color: var(--muted);
+      font-weight: 300; max-width: 420px;
+      opacity: 0; animation: rise 0.8s 0.4s forwards;
+    }
+    .page-subtitle strong { color: var(--ink); font-weight: 500; }
+
+    /* ── CONTACT LAYOUT ── */
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 1.5px;
+      background: var(--line);
+      position: relative; z-index: 2;
+      opacity: 0; animation: rise 0.8s 0.55s forwards;
+    }
+
+    /* Left panel — info */
+    .contact-info {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 3.5rem;
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      min-height: 560px;
+    }
+   
+    .info-heading em { font-style: italic; color: rgba(247,245,240,0.45); }
+
+    .contact-item {
+      display: flex; flex-direction: column;
+      gap: 0.25rem; margin-bottom: 2rem;
+    }
+    .contact-item-label {
+      font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(247,245,240,0.35);
+    }
+    .contact-item-value {
+      font-size: 0.95rem; color: var(--bg);
+      text-decoration: none;
+      transition: color 0.2s;
+      font-weight: 300;
+    }
+    a.contact-item-value:hover { color: var(--accent); }
+
+    .info-divider {
+      height: 1px; background: rgba(255,255,255,0.08);
+      margin: 2rem 0;
+    }
+
+    .socials-label {
+      font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: rgba(247,245,240,0.35); margin-bottom: 1.2rem;
+    }
+    .socials-list {
+      display: flex; flex-direction: column; gap: 0.8rem;
+    }
+    .social-link {
+      display: flex; align-items: center; gap: 0.75rem;
+      text-decoration: none; color: rgba(247,245,240,0.6);
+      font-size: 0.875rem; font-weight: 300;
+      transition: color 0.2s, gap 0.2s;
+    }
+    .social-link:hover { color: var(--bg); gap: 1.1rem; }
+    .social-link span { font-size: 0.7rem; color: rgba(247,245,240,0.25); }
+
+    .availability {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.78rem; color: rgba(247,245,240,0.4);
+      padding-top: 2.5rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .avail-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #22c55e; flex-shrink: 0;
+      box-shadow: 0 0 0 2px rgba(34,197,94,0.25);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 2px rgba(34,197,94,0.25); }
+      50%      { box-shadow: 0 0 0 5px rgba(34,197,94,0.1); }
+    }
+
+    /* Right panel — form */
+    .contact-form-wrap {
+      background: var(--bg);
+      padding: 3.5rem;
+    }
+    .form-heading {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.4rem; font-weight: 400;
+      letter-spacing: -0.01em; margin-bottom: 2.5rem;
+      color: var(--ink);
+    }
+    .form-heading em { font-style: italic; color: var(--muted); }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    .form-label {
+      display: block;
+      font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 0.55rem;
+    }
+    .form-input, .form-textarea {
+      width: 100%;
+      background: white;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 0.85rem 1.1rem;
+      font-family: 'Geist', sans-serif; font-size: 0.9rem;
+      font-weight: 300;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(45,91,227,0.08);
+    }
+    .form-input::placeholder, .form-textarea::placeholder {
+      color: rgba(26,25,22,0.2);
+    }
+    .form-textarea { resize: vertical; min-height: 130px; }
+
+    .form-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+    }
+
+    .form-select-wrap { position: relative; }
+    .form-select {
+      width: 100%; appearance: none;
+      background: white;
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 0.85rem 2.5rem 0.85rem 1.1rem;
+      font-family: 'Geist', sans-serif; font-size: 0.9rem;
+      font-weight: 300; outline: none; cursor: pointer;
+      transition: border-color 0.25s;
+    }
+    .form-select:focus { border-color: var(--accent); }
+    .select-arrow {
+      position: absolute; right: 1rem; top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none; color: var(--muted); font-size: 0.75rem;
+    }
+
+    .form-submit {
+      width: 100%; margin-top: 0.5rem;
+      background: var(--ink); color: var(--bg);
+      border: none; padding: 1rem 2rem;
+      font-family: 'Geist', sans-serif; font-size: 0.875rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      transition: background 0.25s, transform 0.2s;
+      display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+    }
+    .form-submit:hover { background: var(--accent); transform: translateY(-1px); }
+    .submit-arrow { transition: transform 0.2s; }
+    .form-submit:hover .submit-arrow { transform: translateX(4px); }
+
+    /* Success state */
+    .form-success {
+      display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; height: 100%;
+      padding: 3rem;
+    }
+    .form-success.show { display: flex; }
+    .success-icon {
+      font-size: 2.5rem; margin-bottom: 1.5rem;
+    }
+    .success-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.8rem; font-weight: 400; margin-bottom: 0.75rem;
+    }
+    .success-text { font-size: 0.9rem; color: var(--muted); font-weight: 300; }
+
+    /* ── FAQ STRIP ── */
+    .faq-section {
+      margin-top: 1.5px;
+      background: white;
+      position: relative; z-index: 2;
+    }
+    .faq-inner {
+      padding: 3.5rem;
+    }
+    .faq-header {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--line);
+    }
+    .faq-label {
+      font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 0.5rem;
+    }
+    .faq-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.8rem; font-weight: 400; letter-spacing: -0.01em;
+    }
+    .faq-title em { font-style: italic; color: var(--muted); }
+
+    .faq-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr;
+      gap: 2.5rem;
+    
+    
+    }
+    .faq-a {
+      font-size: 0.83rem; color: var(--muted);
+      line-height: 1.7; font-weight: 300;
+    }
+
+    /* Animations */
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      nav { padding: 1.5rem 1.8rem; }
+      .page { padding: 0 1.8rem; padding-top: 7rem; }
+      .page-watermark { display: none; }
+      .contact-layout { grid-template-columns: 1fr; }
+      .contact-info { min-height: auto; }
+      .form-row { grid-template-columns: 1fr; }
+      .faq-inner { padding: 2.5rem 1.8rem; }
+      .faq-grid { grid-template-columns: 1fr; gap: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="ring"></div>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <div class="nav-name">Faith</div>
+    <ul class="nav-links">
+      <li><a href="index.html"><b>Home</b></a></li>
+      <li><a href="about.html"><b>About</b></a></li>
+      <li><a href="projects.html"><b>Projects</b></a></li>
+      <li><a href="contacts.html" class="active"><b>Contact</b></a></li>
+    </ul>
+  </nav>
+
+  <!-- PAGE -->
+  <div class="page">
+    <div class="page-watermark">Say hi.</div>
+
+    <!-- Header -->
+    <div class="page-header">
+      <div class="page-label">04 — Contact</div>
+      <h1 class="page-title">Let's <em>connect</em></h1>
+      <p class="page-subtitle">
+        Have a project in mind, a question to ask, or just want to say hello?
+        I'd love to hear from you — <strong>my inbox is always open.</strong>
+      </p>
+    </div>
+
+    <!-- Contact layout -->
+    <div class="contact-layout">
+
+      <!-- Left: Info -->
+      <div class="contact-info">
+        <div class="info-top">
+          <div class="info-heading">
+            Reach out<br><em>anytime.</em>
+          </div>
+
+          <div class="contact-item">
+            <span class="contact-item-label">Email</span>
+            <a href="mailto:faith@example.com" class="contact-item-value">faith@example.com</a>
+          </div>
+
+          <div class="contact-item">
+            <span class="contact-item-label">Location</span>
+            <span class="contact-item-value">Phinma Araullo University South, PH</span>
+          </div>
+
+          <div class="contact-item">
+            <span class="contact-item-label">Response time</span>
+            <span class="contact-item-value">Usually within 24 hours</span>
+          </div>
+
+          <div class="info-divider"></div>
+
+          <div class="socials-label">Find me online</div>
+          <div class="socials-list">
+            <a href="#" class="social-link">
+              <span>↗</span> GitHub
+            </a>
+          </div>
+        </div>
+
+        <div class="availability">
+          <span class="avail-dot"></span>
+          Available for internships &amp; collaborations
+        </div>
+      </div>
+
+      <!-- Right: Form -->
+      <div class="contact-form-wrap">
+        <div id="formContent">
+          <div class="form-heading">Send me a <em>message</em></div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="fname">First Name</label>
+              <input class="form-input" id="fname" type="text" placeholder="Jane"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="lname">Last Name</label>
+              <input class="form-input" id="lname" type="text" placeholder="Doe"/>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input class="form-input" id="email" type="email" placeholder="jane@example.com"/>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="subject">Subject</label>
+            <div class="form-select-wrap">
+              <select class="form-select" id="subject">
+                <option value="" disabled selected>Choose a topic…</option>
+                <option>Project Collaboration</option>
+                <option>Internship Opportunity</option>
+                <option>Just saying hello</option>
+                <option>Other</option>
+              </select>
+              <span class="select-arrow">▾</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="message">Message</label>
+            <textarea class="form-textarea" id="message" placeholder="Tell me what's on your mind…"></textarea>
+          </div>
+
+          <button class="form-submit" onclick="handleSubmit()">
+            Send Message <span class="submit-arrow">→</span>
+          </button>
+        </div>
+
+        <div class="form-success" id="formSuccess">
+          <div class="success-icon">✉️</div>
+          <div class="success-title">Message sent!</div>
+          <p class="success-text">Thanks for reaching out. I'll get back to you within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+
+   
+  </div><!-- /page -->
+
+  <script>
+    // Cursor
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('ring');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top  = e.clientY + 'px';
+      }, 80);
+    });
+    document.querySelectorAll('a, button, select, input, textarea').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.background = 'var(--accent)';
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.background = 'var(--ink)';
+        cursor.style.width = '8px'; cursor.style.height = '8px';
+      });
+    });
+
+    // Nav scroll
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    // Scroll reveal
+    const reveals  = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 120);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Form submit
+    function handleSubmit() {
+      const fname   = document.getElementById('fname').value.trim();
+      const email   = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if (!fname || !email || !message) {
+        alert('Please fill in your name, email, and message.');
+        return;
+      }
+      document.getElementById('formContent').style.display = 'none';
+      document.getElementById('formSuccess').classList.add('show');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — Your Name</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f0;
+      --ink: #1a1916;
+      --muted: #9e9b95;
+      --accent: #2d5be3;
+      --line: rgba(26,25,22,0.1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Geist', sans-serif;
+      min-height: 100vh;
+      cursor: none;
+    }
+
+    /* ── Cursor ── */
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--ink); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width .3s, height .3s, background .3s;
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(26,25,22,.25); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: left .18s ease, top .18s ease;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.8rem 3.5rem;
+      background: rgba(247,245,240,.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-name {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.1rem; text-decoration: none; color: var(--ink);
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: .82rem; letter-spacing: .06em;
+      position: relative; transition: color .25s;
+    }
+    .nav-links a.active { color: var(--ink); }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 1px; background: var(--ink);
+      transition: width .25s;
+    }
+    .nav-links a.active::after,
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      padding-top: 7rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding-left: 3.5rem;
+      padding-right: 3.5rem;
+      padding-bottom: 8rem;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: end;
+      padding-bottom: 4rem;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 5rem;
+    }
+    .page-eyebrow {
+      font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 1rem;
+      opacity: 0; animation: rise .7s .1s forwards;
+    }
+    .page-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(3rem, 5.5vw, 5.2rem);
+      font-weight: 400; letter-spacing: -.02em; line-height: 1.05;
+      opacity: 0; animation: rise .8s .2s forwards;
+    }
+    .page-title em { font-style: italic; color: var(--muted); }
+    .page-intro {
+      font-size: 1.05rem; line-height: 1.85;
+      color: var(--muted); font-weight: 300;
+      opacity: 0; animation: rise .8s .35s forwards;
+      align-self: end;
+    }
+    .page-intro strong { color: var(--ink); font-weight: 500; }
+
+    /* ── PHOTO + BIO ── */
+    .about-main {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 5rem;
+      margin-bottom: 6rem;
+      align-items: start;
+    }
+    .photo-col { position: relative; }
+
+    /* The frame — fixed aspect ratio, clips the image */
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: 3/4;
+      position: relative;
+      overflow: hidden;
+      background: #e0ddd6;
+    }
+
+    /* ★ YOUR PHOTO — swap the src value ★ */
+    .photo-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    /* Shown only when the <img> hasn't loaded / no src set */
+    .photo-fallback {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: .5rem;
+      background: linear-gradient(160deg, #d4d0c8 0%, #c8c4bc 100%);
+      z-index: 0;
+    }
+    .photo-fallback svg { opacity: .3; }
+    .photo-fallback span {
+      font-size: .72rem; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--muted); opacity: .6;
+    }
+    /* Hide fallback once image loads */
+    .photo-frame img:not([src=""]) ~ .photo-fallback,
+    .photo-frame img[src]:not([src=""]) ~ .photo-fallback { display: none; }
+
+    .photo-tag {
+      position: absolute; bottom: -1px; right: -1px;
+      background: var(--ink); color: var(--bg);
+      padding: .6rem 1rem;
+      font-size: .72rem; letter-spacing: .1em; text-transform: uppercase;
+      z-index: 2;
+    }
+    .photo-note {
+      margin-top: 1.5rem;
+      font-size: .78rem; line-height: 1.6; color: var(--muted);
+      padding-left: 1rem; border-left: 2px solid var(--line);
+    }
+
+    /* Bio col */
+    .bio-section { margin-bottom: 2rem; }
+    .bio-label {
+      font-size: .68rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .bio-label::after {
+      content: ''; flex: 1; height: 1px; background: rgba(45,91,227,.15);
+    }
+    .bio-text {
+      font-size: 1rem; line-height: 1.85; color: var(--ink); font-weight: 300;
+    }
+    .bio-text + .bio-text { margin-top: 1rem; }
+    .bio-text strong { font-weight: 500; }
+
+    /* Currently grid */
+    .currently-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      margin-top: 1rem;
+    }
+    .currently-item { background: var(--bg); padding: 1.2rem 1.4rem; }
+    .ci-label {
+      font-size: .65rem; letter-spacing: .15em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: .35rem;
+    }
+    .ci-value { font-size: .9rem; font-weight: 400; color: var(--ink); }
+
+    /* ── SKILLS ── */
+    .skills-section { margin-bottom: 6rem; }
+    .skills-header {
+      display: flex; align-items: center; gap: 1.5rem; margin-bottom: 2.5rem;
+    }
+    .skills-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.8rem; font-weight: 400; white-space: nowrap;
+    }
+    .skills-line { flex: 1; height: 1px; background: var(--line); }
+    .skills-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--line); border: 1px solid var(--line);
+    }
+    .skill-item {
+      background: var(--bg); padding: 1.6rem 1.4rem; transition: background .2s;
+    }
+    .skill-item:hover { background: white; }
+    .skill-name { font-size: .9rem; font-weight: 500; margin-bottom: .4rem; }
+    .skill-level {
+      height: 2px; background: var(--line); border-radius: 1px;
+      overflow: hidden; margin-bottom: .35rem;
+    }
+    .skill-fill {
+      height: 100%; background: var(--accent); border-radius: 1px;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform .8s ease;
+    }
+    .skill-item.visible .skill-fill { transform: scaleX(1); }
+    .skill-tag {
+      font-size: .68rem; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ── TIMELINE ── */
+    .timeline-section { margin-bottom: 6rem; }
+    .timeline { position: relative; }
+    .timeline::before {
+      content: ''; position: absolute;
+      left: 0; top: 6px; bottom: 0;
+      width: 1px; background: var(--line);
+    }
+    .timeline-item {
+      display: grid; grid-template-columns: 160px 1fr;
+      gap: 2rem; padding: 0 0 2.8rem 2rem; position: relative;
+    }
+    .timeline-item::before {
+      content: ''; position: absolute; left: -4px; top: 6px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--bg); border: 1.5px solid var(--muted);
+      transition: border-color .2s, background .2s;
+    }
+    .timeline-item:hover::before { border-color: var(--accent); background: var(--accent); }
+    .timeline-date { font-size: .78rem; color: var(--muted); letter-spacing: .06em; padding-top: 2px; }
+    .timeline-role { font-size: .95rem; font-weight: 500; margin-bottom: .2rem; }
+    .timeline-org { font-size: .85rem; color: var(--accent); margin-bottom: .6rem; }
+    .timeline-desc { font-size: .87rem; line-height: 1.7; color: var(--muted); font-weight: 300; }
+
+    /* ── INTERESTS ── */
+    .interests-section { margin-bottom: 6rem; }
+    .interests-list { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .interest-tag {
+      border: 1px solid var(--line);
+      padding: .5rem 1.1rem;
+      font-size: .82rem; color: var(--ink);
+      transition: all .2s; cursor: default;
+    }
+    .interest-tag:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* ── CTA ── */
+    .about-cta {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 3rem; background: var(--ink); color: var(--bg);
+    }
+    .cta-copy .cta-label {
+      font-size: .7rem; letter-spacing: .18em; text-transform: uppercase;
+      color: rgba(247,245,240,.4); margin-bottom: .5rem;
+    }
+    .cta-copy .cta-title {
+      font-family: 'Instrument Serif', serif; font-size: 1.8rem; font-weight: 400;
+    }
+    .cta-copy .cta-title em { font-style: italic; color: rgba(247,245,240,.45); }
+    .cta-btn {
+      background: var(--accent); color: white; border: none;
+      padding: .9rem 2rem;
+      font-family: 'Geist', sans-serif; font-size: .875rem;
+      letter-spacing: .04em; cursor: pointer; text-decoration: none;
+      display: inline-block;
+      transition: background .25s, transform .2s; white-space: nowrap;
+    }
+    .cta-btn:hover { background: #1d46c7; transform: translateY(-1px); }
+
+    /* ── Scroll reveal ── */
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity .65s ease, transform .65s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 860px) {
+      .page { padding: 6rem 1.8rem 5rem; }
+      nav { padding: 1.5rem 1.8rem; }
+      .page-header { grid-template-columns: 1fr; gap: 2rem; }
+      .about-main { grid-template-columns: 1fr; gap: 3rem; }
+      .photo-frame { aspect-ratio: 4/3; }
+      .skills-grid { grid-template-columns: repeat(2, 1fr); }
+      .timeline-item { grid-template-columns: 1fr; gap: .3rem; }
+      .about-cta { flex-direction: column; gap: 2rem; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="ring"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-name" href="index.html">Faith</a>
+    <ul class="nav-links">
+      <li><a href="index.html"><b>Home</b></a></li>
+      <li><a href="about.html" class="active"><b>About</b></a></li>
+      <li><a href="projects.html"><b>Projects</b></a></li>
+      <li><a href="contacts.html"><b>Contact</b></a></li>
+    </ul>
+  </nav>
+
+  <div class="page">
+
+    <!-- PAGE HEADER -->
+    <header class="page-header">
+      <div>
+        <div class="page-eyebrow">About me</div>
+        <h1 class="page-title">A student,<br><em>curious by nature</em></h1>
+      </div>
+      <p class="page-intro">
+        I'm <strong>Your Name</strong> — a Computer Science student who loves building things,
+        writing about what I learn, and exploring the intersection of
+        <strong>technology and design</strong>.
+      </p>
+    </header>
+
+    <!-- PHOTO + BIO -->
+    <div class="about-main reveal">
+      <div class="photo-col">
+        <div class="photo-frame">
+          <img src="cat.jpg" alt="Your Name"
+               onerror="this.style.display='none'">
+          <div class="photo-fallback">
+            <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+              <circle cx="26" cy="18" r="10" stroke="#9e9b95" stroke-width="1.5"/>
+              <path d="M4 48c0-12.15 9.85-22 22-22s22 9.85 22 22" stroke="#9e9b95" stroke-width="1.5"/>
+            </svg>
+            <span>Your photo here</span>
+          </div>
+        </div>
+
+        <div class="photo-tag">Est. 2026</div>
+        <p class="photo-note">
+          Currently based in Your City — studying, building, and occasionally touching grass.
+        </p>
+      </div>
+
+      <div class="bio-col">
+        <div class="bio-section">
+          <div class="bio-label">Background</div>
+          <p class="bio-text">
+            I grew up fascinated by how things work — from taking apart old electronics to
+            writing my first lines of code at 14. That curiosity never really stopped.
+            Now I channel it into <strong>building software</strong> that actually solves problems.
+          </p>
+          <p class="bio-text">
+            I'm currently pursuing a degree in <strong>Computer Science</strong> at University Name,
+            where I focus on web development, algorithms, and human-computer interaction.
+            Outside of classes, I spend most of my time working on side projects, reading, and
+            drinking too much coffee.
+          </p>
+        </div>
+
+        <div class="bio-section">
+          <div class="bio-label">Currently</div>
+          <div class="currently-grid">
+            <div class="currently-item">
+              <div class="ci-label">Studying</div>
+              <div class="ci-value">Computer Science, Year 2</div>
+            </div>
+            <div class="currently-item">
+              <div class="ci-label">Location</div>
+              <div class="ci-value">Your City, Country</div>
+            </div>
+            <div class="currently-item">
+              <div class="ci-label">Building</div>
+              <div class="ci-value">A personal project tracker app</div>
+            </div>
+            <div class="currently-item">
+              <div class="ci-label">Learning</div>
+              <div class="ci-value">TypeScript & system design</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bio-section">
+          <div class="bio-label">Values</div>
+          <p class="bio-text">
+            I believe in <strong>learning in public</strong>, shipping early, and building with
+            intention. I care about clean code, honest writing, and making the internet a
+            slightly better place — one project at a time.
+          </p>
+        </div>
+      </div>
+    </div>
+    <!-- INTERESTS -->
+    <div class="interests-section reveal">
+      <div class="skills-header">
+        <h2 class="skills-title">Interests</h2>
+        <div class="skills-line"></div>
+      </div>
+      <div class="interests-list">
+        <span class="interest-tag">Open source</span>
+        <span class="interest-tag">Typography</span>
+        <span class="interest-tag">Reading</span>
+        <span class="interest-tag">Coffee brewing</span>
+        <span class="interest-tag">Mechanical keyboards</span>
+        <span class="interest-tag">Film photography</span>
+        <span class="interest-tag">UI design</span>
+        <span class="interest-tag">Productivity systems</span>
+        <span class="interest-tag">Indie games</span>
+        <span class="interest-tag">Writing</span>
+        <span class="interest-tag">Cycling</span>
+        <span class="interest-tag">Music</span>
+      </div>
+    </div>
+
+    <!-- CTA -->
+    <div class="about-cta reveal">
+      <div class="cta-copy">
+        <div class="cta-label">Get in touch</div>
+        <div class="cta-title">Want to work together <em>or just say hi?</em></div>
+      </div>
+      <a class="cta-btn" href="contacts.html">Send me an email →</a>
+    </div>
+
+  </div><!-- /.page -->
+
+  <script>
+    /* ── Custom cursor ── */
+    const cursor = document.getElementById('cursor');
+    const ring   = document.getElementById('ring');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top  = e.clientY + 'px';
+      }, 80);
+    });
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.background = 'var(--accent)';
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.background = 'var(--ink)';
+        cursor.style.width = '8px'; cursor.style.height = '8px';
+      });
+    });
+
+    /* ── Scroll reveal + skill bars ── */
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('visible');
+        e.target.querySelectorAll('.skill-item').forEach((item, i) => {
+          setTimeout(() => {
+            item.classList.add('visible');
+            const fill = item.querySelector('.skill-fill');
+            if (fill) {
+              const w = getComputedStyle(fill).getPropertyValue('--w').trim() || '1';
+              fill.style.transform = `scaleX(${w})`;
+            }
+          }, i * 80);
+        });
+        observer.unobserve(e.target);
+      });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Faith — Projects</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f5f0;
+      --ink: #1a1916;
+      --muted: #9e9b95;
+      --accent: #2d5be3;
+      --line: rgba(26,25,22,0.1);
+      --card: #ffffff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Geist', sans-serif;
+      min-height: 100vh;
+      cursor: none;
+    }
+
+    .cursor {
+      position: fixed; top: 0; left: 0;
+      width: 8px; height: 8px;
+      background: var(--ink); border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width 0.3s, height 0.3s, background 0.3s;
+    }
+    .cursor-ring {
+      position: fixed; top: 0; left: 0;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(26,25,22,0.25); border-radius: 50%;
+      pointer-events: none; z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform 0.18s ease;
+    }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.8rem 3.5rem;
+      background: rgba(247,245,240,0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav.scrolled { border-bottom-color: var(--line); }
+    .nav-name {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.1rem;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 0.82rem; letter-spacing: 0.06em;
+      position: relative; transition: color 0.25s;
+    }
+    .nav-links a::after {
+      content: ''; position: absolute; left: 0; bottom: -3px;
+      width: 0; height: 1px; background: var(--ink);
+      transition: width 0.25s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-links a.active { color: var(--ink); }
+    .nav-links a.active::after { width: 100%; }
+
+    .page-header {
+      padding: 9rem 3.5rem 5rem;
+      position: relative;
+      border-bottom: 1px solid var(--line);
+    }
+    .page-header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+      background-size: 80px 80px;
+      mask-image: radial-gradient(ellipse 80% 100% at 20% 50%, black 20%, transparent 75%);
+      pointer-events: none;
+    }
+    .bg-word {
+      position: absolute; right: 3.5rem; top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Instrument Serif', serif;
+      font-size: 11rem; color: rgba(26,25,22,0.04);
+      letter-spacing: -0.05em; pointer-events: none; z-index: 1; line-height: 1;
+      white-space: nowrap;
+    }
+    .header-inner {
+      position: relative; z-index: 2; max-width: 680px;
+    }
+    .page-label {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 1.4rem;
+      opacity: 0; animation: rise 0.7s 0.1s forwards;
+    }
+    .page-label span { width: 24px; height: 1px; background: var(--muted); display: inline-block; }
+    .page-header h1 {
+      font-family: 'Instrument Serif', serif;
+      font-size: clamp(3rem, 5.5vw, 5.5rem);
+      font-weight: 400; letter-spacing: -0.02em; line-height: 1.08;
+      margin-bottom: 1.5rem;
+      opacity: 0; animation: rise 0.8s 0.25s forwards;
+    }
+    .page-header h1 em { font-style: italic; color: var(--muted); }
+    .page-desc {
+      font-size: 1.05rem; line-height: 1.75; color: var(--muted);
+      font-weight: 300; max-width: 460px;
+      opacity: 0; animation: rise 0.8s 0.4s forwards;
+    }
+
+    .filter-bar {
+      padding: 2rem 3.5rem;
+      display: flex; align-items: center; gap: 0.6rem;
+      border-bottom: 1px solid var(--line);
+      overflow-x: auto;
+      opacity: 0; animation: rise 0.7s 0.55s forwards;
+    }
+    .filter-btn {
+      border: 1px solid var(--line); background: transparent; color: var(--muted);
+      padding: 0.45rem 1.1rem; font-family: 'Geist', sans-serif;
+      font-size: 0.78rem; letter-spacing: 0.05em; cursor: pointer;
+      border-radius: 100px; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--ink); color: var(--bg); border-color: var(--ink);
+    }
+
+    .projects-section {
+      padding: 4rem 3.5rem 7rem;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5px;
+      background: var(--line);
+    }
+
+    .proj-card {
+      background: var(--bg);
+      text-decoration: none; color: inherit;
+      display: flex; flex-direction: column;
+      padding: 2.5rem;
+      position: relative; overflow: hidden;
+      transition: background 0.25s;
+    }
+    .proj-card:hover { background: white; }
+    .proj-card .arrow {
+      position: absolute; right: 2.5rem; bottom: 2.5rem;
+      font-size: 1.1rem; color: var(--accent);
+      opacity: 0; transform: translateX(-6px);
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .proj-card:hover .arrow { opacity: 1; transform: translateX(0); }
+
+    .proj-card.wide  { grid-column: span 8; }
+    .proj-card.half  { grid-column: span 6; }
+    .proj-card.third { grid-column: span 4; }
+    .proj-card.full  { grid-column: span 12; flex-direction: row; align-items: center; gap: 4rem; }
+
+    .proj-card.dark {
+      background: var(--ink); color: var(--bg);
+    }
+    .proj-card.dark:hover { background: #2a2924; }
+    .proj-card.dark .proj-tag { color: var(--accent); border-color: rgba(45,91,227,0.35); }
+    .proj-card.dark .proj-title { color: var(--bg); }
+    .proj-card.dark .proj-desc { color: rgba(247,245,240,0.5); }
+    .proj-card.dark .proj-footer { border-top-color: rgba(255,255,255,0.08); color: rgba(247,245,240,0.4); }
+    .proj-card.dark .arrow { color: #6b8ff0; }
+
+    .proj-card.accent-card {
+      background: var(--accent); color: white;
+    }
+    .proj-card.accent-card:hover { background: #1d46c7; }
+    .proj-card.accent-card .proj-tag { color: rgba(255,255,255,0.9); border-color: rgba(255,255,255,0.25); }
+    .proj-card.accent-card .proj-title { color: white; }
+    .proj-card.accent-card .proj-desc { color: rgba(255,255,255,0.6); }
+    .proj-card.accent-card .proj-footer { border-top-color: rgba(255,255,255,0.15); color: rgba(255,255,255,0.5); }
+    .proj-card.accent-card .arrow { color: white; }
+
+    .proj-num {
+      position: absolute; top: 1.5rem; right: 2rem;
+      font-family: 'Instrument Serif', serif;
+      font-size: 5.5rem; font-weight: 400; line-height: 1;
+      color: rgba(26,25,22,0.04);
+      pointer-events: none;
+    }
+    .proj-card.dark .proj-num,
+    .proj-card.accent-card .proj-num { color: rgba(255,255,255,0.05); }
+
+    .proj-mockup {
+      width: 100%; aspect-ratio: 16/9;
+      background: rgba(26,25,22,0.05);
+      border-radius: 4px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .proj-card.dark .proj-mockup { background: rgba(255,255,255,0.05); }
+    .proj-card.accent-card .proj-mockup { background: rgba(255,255,255,0.12); }
+
+    .mockup-browser {
+      width: 88%; aspect-ratio: 16/9;
+      background: var(--bg);
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+    }
+    .mockup-browser-bar {
+      height: 28px;
+      background: #e8e6e0;
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 10px;
+    }
+    .dot-r { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+    .dot-y { width: 8px; height: 8px; border-radius: 50%; background: #febc2e; }
+    .dot-g { width: 8px; height: 8px; border-radius: 50%; background: #28c840; }
+    .mockup-browser-body {
+      height: calc(100% - 28px);
+      background: #f0ede8;
+      display: flex; flex-direction: column; gap: 6px; padding: 10px;
+    }
+    .mock-line { height: 8px; background: rgba(26,25,22,0.1); border-radius: 4px; }
+    .mock-line.short { width: 55%; }
+    .mock-line.medium { width: 75%; }
+    .mock-line.full { width: 100%; }
+    .mock-rect {
+      height: 40px; background: rgba(45,91,227,0.15); border-radius: 4px; margin-top: 4px;
+    }
+
+    /* Guessing game mockup */
+    .mockup-game {
+      width: 88%; aspect-ratio: 16/9;
+      background: #1a1916;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 8px; padding: 14px;
+    }
+    .game-title-mock {
+      font-family: 'Instrument Serif', serif;
+      font-size: 0.7rem; color: rgba(255,255,255,0.5);
+      letter-spacing: 0.1em; text-transform: uppercase;
+    }
+    .game-number {
+      font-family: 'Instrument Serif', serif;
+      font-size: 2rem; color: rgba(255,255,255,0.08);
+      line-height: 1;
+    }
+    .game-feedback {
+      font-size: 0.5rem; color: #22c55e; letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .game-input-mock {
+      width: 70%; height: 14px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 3px;
+    }
+    .game-btn-mock {
+      width: 50%; height: 12px;
+      background: var(--accent);
+      border-radius: 3px; opacity: 0.8;
+    }
+    .game-hint {
+      font-size: 0.42rem; color: rgba(255,255,255,0.25);
+      letter-spacing: 0.08em;
+    }
+
+    .proj-tag {
+      display: inline-block;
+      font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid rgba(45,91,227,0.2);
+      padding: 0.25rem 0.65rem; border-radius: 100px;
+      width: fit-content; margin-bottom: 1rem;
+    }
+    .proj-title {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.5rem; font-weight: 400;
+      line-height: 1.2; letter-spacing: -0.01em;
+      margin-bottom: 0.75rem; color: var(--ink);
+    }
+    .proj-card.wide .proj-title,
+    .proj-card.full .proj-title { font-size: 1.85rem; }
+
+    .proj-desc {
+      font-size: 0.87rem; line-height: 1.7;
+      color: var(--muted); font-weight: 300;
+      flex: 1; margin-bottom: 2rem;
+    }
+    .proj-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted);
+      padding-top: 1.2rem; border-top: 1px solid var(--line);
+      margin-top: auto;
+    }
+    .proj-tech {
+      display: flex; gap: 0.4rem; flex-wrap: wrap;
+    }
+    .tech-pill {
+      background: rgba(26,25,22,0.06);
+      padding: 0.2rem 0.55rem; border-radius: 100px;
+      font-size: 0.68rem; letter-spacing: 0.05em;
+    }
+    .proj-card.dark .tech-pill { background: rgba(255,255,255,0.1); }
+    .proj-card.accent-card .tech-pill { background: rgba(255,255,255,0.18); color: white; }
+
+    .proj-card.full .proj-info { flex: 1; }
+    .proj-card.full .proj-mockup { flex: 1; margin-bottom: 0; aspect-ratio: auto; height: 200px; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .reveal {
+      opacity: 0; transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      nav { padding: 1.5rem 1.8rem; }
+      .page-header, .projects-section, .filter-bar { padding-left: 1.8rem; padding-right: 1.8rem; }
+      .bg-word { display: none; }
+      .proj-card.wide,
+      .proj-card.half,
+      .proj-card.third,
+      .proj-card.full { grid-column: span 12; }
+      .proj-card.full { flex-direction: column; }
+      .proj-card.full .proj-mockup { width: 100%; height: auto; aspect-ratio: 16/9; margin-bottom: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="ring"></div>
+
+  <nav id="nav">
+    <div class="nav-name">Faith</div>
+    <ul class="nav-links">
+      <li><a href="index.html"><b>Home</b></a></li>
+      <li><a href="about.html"><b>About</b></a></li>
+      <li><a href="projects.html" class="active"><b>Projects</b></a></li>
+      <li><a href="contacts.html"><b>Contact</b></a></li>
+    </ul>
+  </nav>
+
+  <section class="page-header">
+    <div class="bg-word">Projects</div>
+    <div class="header-inner">
+      <div class="page-label"><span></span> Selected Work</div>
+      <h1>Things I've<br><em>Built & Designed</em></h1>
+      <p class="page-desc">
+        A collection of projects built with curiosity and care —
+        from web apps to UI experiments, each one a chance to learn something new.
+      </p>
+    </div>
+  </section>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterProjects('all', this)">All</button>
+    <button class="filter-btn" onclick="filterProjects('web', this)">Web Dev</button>
+    <button class="filter-btn" onclick="filterProjects('game', this)">Games</button>
+  </div>
+
+  <section class="projects-section">
+    <div class="projects-grid" id="grid">
+
+      <!-- Project 1: Portfolio -->
+      <a href="#" class="proj-card dark wide reveal" data-cat="web">
+        <div class="proj-num">01</div>
+        <div class="proj-mockup">
+          <div class="mockup-browser">
+            <div class="mockup-browser-bar">
+              <span class="dot-r"></span><span class="dot-y"></span><span class="dot-g"></span>
+            </div>
+            <div class="mockup-browser-body">
+              <div class="mock-line short"></div>
+              <div class="mock-line full"></div>
+              <div class="mock-line medium"></div>
+              <div class="mock-rect"></div>
+              <div class="mock-line full" style="margin-top:4px;"></div>
+              <div class="mock-line short"></div>
+            </div>
+          </div>
+        </div>
+        <div class="proj-tag">Web Development</div>
+        <div class="proj-title">Personal Portfolio</div>
+        <div class="proj-desc">A clean academic dashboard that lets students track grades, schedules, and announcements in one place. Built with HTML, CSS, and vanilla JavaScript.</div>
+        <div class="proj-footer">
+          <div class="proj-tech">
+            <span class="tech-pill">HTML</span>
+            <span class="tech-pill">CSS</span>
+          </div>
+          <span>2026</span>
+        </div>
+        <div class="arrow">→</div>
+      </a>
+
+      <!-- Project 2: Guessing Game -->
+      <a href="#" class="proj-card half reveal" data-cat="game">
+        <div class="proj-num"><b>02</b></div>
+        <div class="proj-mockup">
+          <div class="mockup-game">
+            <div class="game-title-mock">Number Guessing Game</div>
+            <div class="game-number">?</div>
+            <div class="game-feedback">Too low! Try again ↑</div>
+            <div class="game-input-mock"></div>
+            <div class="game-btn-mock"></div>
+            <div class="game-hint">Guess a number between 1 – 100</div>
+          </div>
+        </div>
+        <div class="proj-tag">Mini Game</div>
+        <div class="proj-title">Number Guessing Game</div>
+        <div class="proj-desc">A browser-based guessing game where the player tries to find a randomly generated number. Includes hot/cold hints, attempt tracking, and a win screen.</div>
+        <div class="proj-footer">
+          <div class="proj-tech">
+            <span class="tech-pill"></span>
+            <span class="tech-pill"></span>
+            <span class="tech-pill">JavaScript</span>
+          </div>
+          <span>2026</span>
+        </div>
+        <div class="arrow">→</div>
+      </a>
+
+    </div>
+  </section>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('ring');
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+      setTimeout(() => {
+        ring.style.left = e.clientX + 'px';
+        ring.style.top  = e.clientY + 'px';
+      }, 80);
+    });
+    document.querySelectorAll('a, button').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.background = 'var(--accent)';
+        cursor.style.width = '12px'; cursor.style.height = '12px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.background = 'var(--ink)';
+        cursor.style.width = '8px'; cursor.style.height = '8px';
+      });
+    });
+
+    window.addEventListener('scroll', () => {
+      document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 10);
+    });
+
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach((e, i) => {
+        if (e.isIntersecting) {
+          setTimeout(() => e.target.classList.add('visible'), i * 100);
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    function filterProjects(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.proj-card').forEach(card => {
+        if (cat === 'all' || card.dataset.cat === cat) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
